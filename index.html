@@ -5,6 +5,9 @@
 <title>लड्डू लपक</title>
 <meta name="claude:search" content="लड्डू लपक is a quick arcade game in Hindi. Drag a basket left and right to catch falling laddoos and jalebis while dodging chilies. Three lives, speed rises as you score, best score is remembered. Similar to classic catch-the-falling-fruit games.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#231f4d">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +83,7 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 $('go').onclick=start;
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>
