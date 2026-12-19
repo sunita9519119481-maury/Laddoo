@@ -1,0 +1,17 @@
+{
+  "name": "लड्डू लपक",
+  "short_name": "लड्डू लपक",
+  "description": "टोकरी से लड्डू पकड़ने वाला मज़ेदार गेम",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#231f4d",
+  "theme_color": "#231f4d",
+  "lang": "hi",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
