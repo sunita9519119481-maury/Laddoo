@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>लड्डू लपक</title>
+<meta name="claude:search" content="लड्डू लपक is a quick arcade game in Hindi. Drag a basket left and right to catch falling laddoos and jalebis while dodging chilies. Three lives, speed rises as you score, best score is remembered. Similar to classic catch-the-falling-fruit games.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#231f4d;--bg2:#2f2a66;--gold:#f6a823;--chili:#e5384f;--mint:#45c7a9;--ink:#fff1d6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Noto Sans Devanagari",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:relative;height:100%;max-width:520px;margin:0 auto;background:linear-gradient(var(--bg2),var(--bg))}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;font-size:22px;font-weight:800;pointer-events:none}
+#hud small{display:block;font-size:13px;font-weight:500;opacity:.75;line-height:1}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:rgba(35,31,77,.88);padding:24px}
+#over h1{font-size:48px;margin:0;color:var(--gold);line-height:1.1}
+#over p{margin:0;font-size:18px;max-width:30ch}
+button{font:inherit;font-weight:800;font-size:22px;background:var(--gold);color:#3a2300;border:0;border-radius:14px;padding:10px 34px;margin-top:10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="hud"><div><small>स्कोर</small><span id="sc">0</span></div><div id="lv">❤️❤️❤️</div><div style="text-align:right"><small>सबसे ऊँचा</small><span id="bs">0</span></div></div>
+  <div id="over">
+    <h1 id="ttl">लड्डू लपक</h1>
+    <p id="msg">टोकरी को उँगली से खिसकाओ। 🟠 लड्डू और 🍥 जलेबी पकड़ो, 🌶️ मिर्ची से बचो!</p>
+    <button id="go">खेलो</button>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W,H,dpr;
+function fit(){dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',fit);fit();
+let best=0;try{best=+localStorage.getItem('laddoo-best')||0}catch(e){}
+$('bs').textContent=best;
+let bx=W/2,bw=96,items=[],score=0,lives=3,run=false,last=0,spawn=0,pops=[];
+const TYPES=[{e:'🟠',p:1,w:60},{e:'🍥',p:3,w:15},{e:'🌶️',p:0,w:25}];
+function pick(){let r=Math.random()*100;for(const t of TYPES){if((r-=t.w)<0)return t}return TYPES[0]}
+function move(x){const r=cv.getBoundingClientRect();bx=Math.max(bw/2,Math.min(W-bw/2,x-r.left))}
+addEventListener('pointermove',e=>move(e.clientX));
+addEventListener('pointerdown',e=>move(e.clientX));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')bx=Math.max(bw/2,bx-40);if(e.key==='ArrowRight')bx=Math.min(W-bw/2,bx+40)});
+function hearts(){$('lv').textContent='❤️'.repeat(Math.max(lives,0))+'🖤'.repeat(3-Math.max(lives,0))}
+function start(){score=0;lives=3;items=[];pops=[];spawn=0;run=true;$('sc').textContent=0;hearts();$('over').classList.add('hide');last=performance.now();requestAnimationFrame(loop)}
+function end(){run=false;if(score>best){best=score;try{localStorage.setItem('laddoo-best',best)}catch(e){}}$('bs').textContent=best;
+  $('ttl').textContent='खेल खत्म!';
+  $('msg').textContent='आपका स्कोर: '+score+(score>=best&&score>0?' — नया रिकॉर्ड! 🎉':'');
+  $('go').textContent='फिर से खेलो';$('over').classList.remove('hide')}
+function loop(t){
+  if(!run)return;
+  const dt=Math.min((t-last)/1000,.05);last=t;
+  spawn-=dt;
+  if(spawn<=0){const ty=pick();items.push({x:30+Math.random()*(W-60),y:-30,t:ty,s:150+score*4+Math.random()*40});spawn=Math.max(.35,.95-score*.012)}
+  const by=H-70;
+  for(const it of items){it.y+=it.s*dt;
+    if(!it.done&&it.y>by-20&&it.y<by+30&&Math.abs(it.x-bx)<bw/2+8){
+      it.done=true;
+      if(it.t.p===0){lives--;hearts();pops.push({x:it.x,y:by-20,txt:'आउच!',c:'#e5384f',a:1});if(lives<=0){end();return}}
+      else{score+=it.t.p;$('sc').textContent=score;pops.push({x:it.x,y:by-20,txt:'+'+it.t.p,c:'#45c7a9',a:1})}
+    }}
+  items=items.filter(i=>!i.done&&i.y<H+40);
+  for(const p of pops){p.y-=40*dt;p.a-=dt*1.4}
+  pops=pops.filter(p=>p.a>0);
+  ctx.clearRect(0,0,W,H);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='36px sans-serif';
+  for(const it of items)ctx.fillText(it.t.e,it.x,it.y);
+  ctx.font='64px sans-serif';ctx.fillText('🧺',bx,H-52);
+  ctx.font='800 22px "Baloo 2",sans-serif';
+  for(const p of pops){ctx.globalAlpha=Math.max(p.a,0);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y)}
+  ctx.globalAlpha=1;
+  requestAnimationFrame(loop);
+}
+$('go').onclick=start;
+</script>
+</body>
+</html>
